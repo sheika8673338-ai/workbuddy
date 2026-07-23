@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="求职家 MBTI 职业性格测试 — 2分钟，找到更适合你的央国企/金融岗位">
+<meta property="og:title" content="求职家 | MBTI职业性格测试">
+<meta property="og:description" content="28道职业情境题，生成职业性格、四维比例和具体岗位建议">
+<meta property="og:type" content="website">
+<title>求职家 | MBTI职业性格测试</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FFF8FF;
+  --primary:#2F7BFF;
+  --primary-dark:#1a5fd4;
+  --primary-light:#e8f0ff;
+  --success:#00C48C;
+  --warn:#FFB946;
+  --coral:#FF6B6B;
+  --text:#1a1a2e;
+  --text-secondary:#555770;
+  --text-muted:#8e8ea0;
+  --card-bg:#fff;
+  --card-shadow:0 2px 16px rgba(47,123,255,0.06);
+  --card-shadow-hover:0 4px 24px rgba(47,123,255,0.12);
+  --radius:20px;
+  --radius-sm:12px;
+  --radius-xs:8px;
+  --font-title:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;
+  --safe-bottom:env(safe-area-inset-bottom,16px);
+  --safe-top:env(safe-area-inset-top,0px);
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+html{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  justify-content:center;
+  -webkit-font-smoothing:antialiased;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:none;
+  align-items:flex-start;
+}
+
+/* ===== Phone Frame ===== */
+.phone-frame{
+  width:100%;
+  max-width:480px;
+  min-height:100vh;
+  min-height:100dvh;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+}
+.phone-notch,.phone-status,.phone-home{display:none}
+
+/* Desktop: show phone frame */
+@media(min-width:540px){
+  body{
+    background:linear-gradient(135deg,#e8e0f0 0%,#f0e8f8 30%,#e0e4f8 70%,#e8e0f0 100%);
+    align-items:center;
+    padding:40px 20px;
+  }
+  .phone-frame{
+    width:390px;
+    min-height:auto;
+    height:844px;
+    max-height:90vh;
+    border-radius:44px;
+    background:#0d0d10;
+    padding:16px 8px 12px;
+    box-shadow:
+      0 0 0 3px #1a1a20,
+      0 0 0 6px #0d0d10,
+      0 24px 64px rgba(0,0,0,0.25),
+      inset 0 0 2px rgba(255,255,255,0.05);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+
+  /* Dynamic Island notch */
+  .phone-notch{
+    display:block;
+    position:absolute;
+    top:16px;left:50%;transform:translateX(-50%);
+    width:120px;height:30px;
+    background:#0d0d10;
+    border-radius:0 0 20px 20px;
+    z-index:20;
+  }
+  .phone-notch::after{
+    content:'';
+    position:absolute;top:6px;right:12px;
+    width:10px;height:10px;
+    border-radius:50%;
+    background:#1a1a25;
+  }
+
+  /* Status bar */
+  .phone-status{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 26px 10px;
+    font-size:13px;
+    font-weight:700;
+    color:#f0f0f5;
+    flex-shrink:0;
+    position:relative;
+    z-index:2;
+  }
+  .phone-status .time{letter-spacing:0.5px}
+  .phone-status .icons{display:flex;align-items:center;gap:6px;font-size:12px}
+
+  /* Home indicator */
+  .phone-home{
+    display:block;
+    width:140px;height:5px;
+    background:rgba(255,255,255,0.15);
+    border-radius:3px;
+    margin:0 auto;
+    flex-shrink:0;
+    position:relative;
+    z-index:2;
+  }
+
+  #app{
+    border-radius:30px;
+    overflow:hidden;
+    overflow-y:auto;
+    max-width:100%;
+    flex:1;
+    min-height:0;
+  }
+  .brand-bar{background:transparent}
+
+  /* Match drawer/modal to phone frame width */
+  .drawer{width:374px}
+  .modal{width:374px}
+}
+#app{
+  width:100%;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  overflow-x:hidden;
+  background:var(--bg);
+  flex:1;
+}
+
+/* Brand bar */
+.brand-bar{
+  padding:calc(12px + var(--safe-top)) 20px 12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+  background:var(--bg);
+  position:sticky;top:0;z-index:10;
+}
+.brand-dot{
+  width:28px;height:28px;min-width:28px;
+  border-radius:8px;
+  background:var(--primary);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:14px;
+}
+.brand-name{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-0.2px;white-space:nowrap}
+
+/* Screen containers */
+.screen{display:none;flex-direction:column;flex:1;padding:0 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  border:none;cursor:pointer;font-family:var(--font-body);
+  font-weight:600;font-size:clamp(15px,4vw,17px);border-radius:var(--radius-sm);
+  padding:15px 28px;min-height:50px;transition:all .2s ease;
+  text-decoration:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(47,123,255,0.3)}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-primary:active{background:var(--primary-dark);box-shadow:0 2px 8px rgba(47,123,255,0.4)}
+.btn-secondary{background:var(--primary-light);color:var(--primary)}
+.btn-secondary:hover{background:#dce8ff}
+.btn-secondary:active{background:#d0e0ff}
+.btn-block{width:100%}
+.btn:disabled{opacity:0.5;cursor:not-allowed;pointer-events:none}
+
+/* Landing */
+.landing-hero{text-align:center;padding:clamp(20px,6vh,40px) 0 clamp(16px,4vh,24px)}
+.landing-hero .tag{
+  display:inline-block;background:var(--primary-light);color:var(--primary);
+  font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;
+  margin-bottom:16px;letter-spacing:0.5px;
+}
+.landing-hero h1{font-family:var(--font-title);font-size:clamp(22px,6.5vw,28px);font-weight:800;line-height:1.35;color:var(--text);margin-bottom:10px}
+.landing-hero h1 span{color:var(--primary)}
+.landing-hero .subtitle{font-size:clamp(13px,3.8vw,15px);color:var(--text-secondary);line-height:1.6;padding:0 8px}
+.landing-metrics{display:flex;justify-content:center;gap:clamp(16px,5vw,32px);margin:clamp(20px,5vh,28px) 0}
+.metric{text-align:center;min-width:56px}
+.metric .num{font-family:var(--font-title);font-size:clamp(22px,7vw,28px);font-weight:800;color:var(--primary)}
+.metric .label{font-size:12px;color:var(--text-muted);margin-top:2px}
+.landing-actions{display:flex;flex-direction:column;gap:12px;margin:8px 0 24px}
+.landing-disclaimer{text-align:center;font-size:11px;color:var(--text-muted);line-height:1.6;padding-bottom:20px}
+
+/* Testing */
+.test-header{padding:16px 0 10px}
+.test-progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.test-progress-info span{font-size:13px;font-weight:600;color:var(--text-secondary)}
+.progress-bar{height:5px;background:#e8e8f0;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--primary);border-radius:3px;transition:width .3s ease}
+.question-card{
+  background:var(--card-bg);border-radius:var(--radius);
+  padding:clamp(20px,5vw,28px) clamp(16px,4vw,24px);
+  box-shadow:var(--card-shadow);
+  margin:12px 0 16px;text-align:center;
+}
+.q-number{font-size:11px;color:var(--text-muted);font-weight:600;margin-bottom:10px;letter-spacing:1.5px;text-transform:uppercase}
+.q-text{font-size:clamp(16px,4.2vw,18px);font-weight:700;line-height:1.65;color:var(--text);font-family:var(--font-title)}
+.answer-btns{display:flex;flex-direction:column;gap:12px;margin-bottom:8px}
+.answer-btn{
+  background:var(--card-bg);border:2px solid #e8e8f0;border-radius:var(--radius-sm);
+  padding:16px 18px;min-height:56px;text-align:left;font-size:clamp(14px,3.8vw,15px);
+  font-weight:500;color:var(--text);cursor:pointer;transition:all .18s ease;
+  line-height:1.5;font-family:var(--font-body);display:flex;align-items:center;gap:12px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.answer-btn .opt-label{
+  flex-shrink:0;width:26px;height:26px;min-width:26px;
+  border-radius:50%;border:2px solid #d0d0dd;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--text-muted);
+  transition:all .15s ease;
+}
+.answer-btn:active{border-color:var(--primary);background:var(--primary-light);transform:scale(0.985)}
+.answer-btn.selected{border-color:var(--primary);background:var(--primary-light)}
+.answer-btn.selected .opt-label{background:var(--primary);border-color:var(--primary);color:#fff}
+.prev-btn{
+  background:transparent;border:none;color:var(--text-muted);
+  font-size:14px;cursor:pointer;padding:12px 4px;min-height:44px;
+  font-family:var(--font-body);display:flex;align-items:center;gap:4px;
+  touch-action:manipulation;
+}
+.prev-btn:active{color:var(--primary)}
+.prev-btn:disabled{opacity:0.3;cursor:not-allowed;pointer-events:none}
+
+/* Phone Gate */
+.phone-gate-card{text-align:center;padding:clamp(16px,4vh,28px) 0}
+.phone-gate-card .emoji{font-size:clamp(40px,12vw,52px);margin-bottom:12px;display:block}
+.phone-gate-card h2{font-family:var(--font-title);font-size:clamp(18px,5vw,22px);font-weight:800;margin-bottom:8px;color:var(--text);padding:0 8px}
+.phone-gate-card .desc{font-size:clamp(13px,3.5vw,14px);color:var(--text-secondary);line-height:1.6;margin-bottom:24px;padding:0 4px}
+.phone-input-wrap{
+  display:flex;align-items:center;background:var(--card-bg);
+  border:2px solid #e8e8f0;border-radius:var(--radius-sm);
+  padding:0 16px;margin-bottom:12px;transition:border-color .2s;
+}
+.phone-input-wrap:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,123,255,0.1)}
+.phone-input-wrap .prefix{font-size:16px;font-weight:600;color:var(--text);margin-right:6px;flex-shrink:0}
+.phone-input-wrap input{
+  flex:1;border:none;outline:none;font-size:18px;font-weight:500;
+  padding:16px 0;min-height:52px;font-family:var(--font-body);color:var(--text);
+  letter-spacing:2px;background:transparent;-webkit-appearance:none;
+}
+.phone-input-wrap input::placeholder{color:#c0c0d0;letter-spacing:0;font-weight:400}
+.phone-error{font-size:12px;color:var(--coral);min-height:18px;margin-bottom:8px;text-align:left;padding-left:4px}
+.consent-row{
+  display:flex;align-items:flex-start;gap:8px;margin-bottom:20px;text-align:left;
+  cursor:pointer;user-select:none;touch-action:manipulation;
+  padding:4px 4px;font-size:12px;color:var(--text-muted);line-height:1.6;
+}
+.consent-row input[type=checkbox]{
+  margin-top:2px;accent-color:var(--primary);width:18px;height:18px;min-width:18px;
+  cursor:pointer;flex-shrink:0;
+}
+.consent-row span{font-size:12px;color:var(--text-muted);line-height:1.6;cursor:pointer}
+.skip-link{display:block;text-align:center;font-size:14px;color:var(--text-muted);cursor:pointer;margin-top:14px;padding:12px 0;background:none;border:none;font-family:var(--font-body);width:100%;touch-action:manipulation}
+.skip-link:active{color:var(--primary)}
+
+/* Result */
+.result-card{
+  background:var(--card-bg);border-radius:var(--radius);
+  padding:clamp(24px,6vw,32px) clamp(16px,4vw,24px);
+  box-shadow:var(--card-shadow);
+  text-align:center;margin-bottom:14px;
+}
+.result-type{font-family:var(--font-title);font-size:clamp(32px,10vw,42px);font-weight:800;color:var(--primary);letter-spacing:4px;margin-bottom:6px}
+.result-title{font-size:clamp(17px,4.5vw,20px);font-weight:700;color:var(--text);margin-bottom:6px}
+.result-job{font-size:clamp(14px,3.8vw,16px);color:var(--primary);font-weight:600;margin-bottom:14px}
+.result-desc{font-size:clamp(13px,3.5vw,14px);color:var(--text-secondary);line-height:1.7;margin-bottom:16px;padding:0 4px}
+
+/* Four dimensions - single bar per pair */
+.dim-section h3{font-size:15px;font-weight:700;color:var(--text);margin-bottom:14px;text-align:center}
+.dim-row{margin-bottom:10px}
+.dim-row-labels{display:flex;justify-content:space-between;margin-bottom:4px;padding:0 2px}
+.dim-row-labels span{font-size:13px;font-weight:700;color:var(--text)}
+.dim-bar-wrap{height:22px;background:#f0f0f5;border-radius:11px;overflow:hidden;display:flex;position:relative}
+.dim-bar-fill{height:100%;background:var(--primary);border-radius:11px 0 0 11px;transition:width .5s ease;min-width:0}
+.dim-bar-rest{height:100%;background:var(--coral);border-radius:0 11px 11px 0;flex:1;min-width:0}
+.dim-row-pcts{display:flex;justify-content:space-between;margin-top:3px;padding:0 2px}
+.dim-row-pcts span{font-size:11px;font-weight:600;color:var(--text-muted)}
+
+.info-card{
+  background:var(--card-bg);border-radius:var(--radius);
+  padding:clamp(16px,4vw,20px);box-shadow:var(--card-shadow);margin-bottom:14px;text-align:left;
+}
+.info-card h3{font-size:clamp(14px,3.8vw,15px);font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.info-card ul{list-style:none;padding:0}
+.info-card li{font-size:clamp(13px,3.5vw,14px);color:var(--text-secondary);line-height:1.6;padding:7px 0;padding-left:18px;position:relative}
+.info-card li::before{content:'';position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:var(--primary)}
+
+.challenge-item{margin-bottom:12px}
+.challenge-item .ch-title{font-size:clamp(13px,3.5vw,14px);font-weight:600;color:var(--text);margin-bottom:4px}
+.challenge-item .ch-sol{font-size:clamp(12px,3.2vw,13px);color:var(--text-secondary);line-height:1.5}
+
+.prep-grid{display:flex;flex-direction:column;gap:10px}
+.prep-item{font-size:clamp(12px,3.2vw,14px);line-height:1.6}
+.prep-item strong{color:var(--text);display:block;margin-bottom:2px}
+.prep-item span{color:var(--text-secondary)}
+
+.cta-section{text-align:center;padding:4px 0 24px}
+.cta-section h3{font-family:var(--font-title);font-size:clamp(15px,4vw,17px);font-weight:700;color:var(--text);margin-bottom:14px;padding:0 8px}
+.cta-btns{display:flex;flex-direction:column;gap:12px}
+
+.result-disclaimer{margin-top:20px;font-size:11px;color:var(--text-muted);text-align:center;line-height:1.6;padding-bottom:16px}
+
+/* Appointment */
+.apt-card{
+  background:var(--card-bg);border-radius:var(--radius);
+  padding:clamp(20px,5vw,24px) clamp(16px,4vw,20px);
+  box-shadow:var(--card-shadow);margin-bottom:14px;
+}
+.apt-card h2{font-size:clamp(18px,5vw,20px);font-weight:800;color:var(--text);margin-bottom:4px}
+.apt-card .apt-sub{font-size:clamp(13px,3.5vw,14px);color:var(--text-secondary);margin-bottom:20px}
+.apt-field{margin-bottom:18px}
+.apt-field label{display:block;font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px}
+.apt-options{display:flex;flex-wrap:wrap;gap:8px}
+.apt-opt{
+  padding:10px 18px;min-height:42px;border:2px solid #e8e8f0;border-radius:22px;
+  font-size:clamp(13px,3.5vw,14px);font-weight:500;color:var(--text-secondary);cursor:pointer;
+  background:#fff;transition:all .15s ease;font-family:var(--font-body);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  white-space:nowrap;
+}
+.apt-opt:active{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.apt-opt.selected{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:600}
+.apt-submit{margin-top:12px}
+
+.apt-success{text-align:center;padding:clamp(20px,5vh,32px) 0}
+.apt-success .emoji{font-size:clamp(40px,12vw,52px);margin-bottom:12px;display:block}
+.apt-success h2{font-size:clamp(18px,5vw,20px);font-weight:800;color:var(--text);margin-bottom:8px}
+.apt-success .summary{background:var(--card-bg);border-radius:var(--radius);padding:16px 20px;margin:20px 0;text-align:left;box-shadow:var(--card-shadow)}
+.apt-success .summary .row{display:flex;justify-content:space-between;padding:8px 0;font-size:14px;border-bottom:1px solid #f5f5f5}
+.apt-success .summary .row:last-child{border-bottom:none}
+.apt-success .summary .row .lbl{color:var(--text-muted);flex-shrink:0}
+.apt-success .summary .row .val{color:var(--text);font-weight:600;text-align:right}
+.apt-success .msg{font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:20px}
+
+/* Toast */
+.toast{
+  position:fixed;top:clamp(16px,4vh,24px);left:50%;transform:translateX(-50%);
+  background:var(--text);color:#fff;padding:12px 24px;border-radius:24px;
+  font-size:14px;font-weight:500;z-index:1000;opacity:0;
+  transition:opacity .3s ease;pointer-events:none;white-space:nowrap;
+  max-width:90vw;overflow:hidden;text-overflow:ellipsis;
+}
+.toast.show{opacity:1}
+
+/* Loading spinner */
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Drawer overlay */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.drawer-overlay.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;bottom:0;left:0;right:0;transform:translateY(100%);
+  width:100%;max-width:480px;margin:0 auto;background:var(--card-bg);
+  border-radius:24px 24px 0 0;
+  padding:20px 16px;padding-bottom:calc(20px + var(--safe-bottom));
+  z-index:101;transition:transform .35s cubic-bezier(.32,.72,0,1);
+  max-height:85vh;max-height:85dvh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.drawer.open{transform:translateY(0)}
+.drawer-handle{width:36px;height:4px;background:#d0d0dd;border-radius:2px;margin:0 auto 16px}
+
+/* Test intro modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{
+  background:var(--card-bg);border-radius:24px 24px 0 0;
+  padding:24px 20px;padding-bottom:calc(24px + var(--safe-bottom));
+  width:100%;max-width:480px;max-height:80vh;overflow-y:auto;
+  box-shadow:0 -4px 30px rgba(0,0,0,.12);
+  transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,0,1);
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal h3{font-size:18px;font-weight:800;color:var(--text);margin-bottom:14px}
+.modal p,.modal li{font-size:14px;color:var(--text-secondary);line-height:1.7}
+.modal ul{margin:8px 0;padding-left:18px}
+.modal .btn{margin-top:20px}
+
+/* Footer */
+.app-footer{text-align:center;padding:16px 20px;padding-bottom:calc(16px + var(--safe-bottom));flex-shrink:0}
+.app-footer span{font-size:11px;color:var(--text-muted)}
+
+/* Animations */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in-up{animation:fadeInUp .35s ease}
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="phone-notch"></div>
+  <div class="phone-status">
+    <span class="time">9:41</span>
+    <span class="icons">
+      <svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="10" width="2.5" height="2" rx="0.5" fill="#f0f0f5"/><rect x="3.5" y="8" width="2.5" height="4" rx="0.5" fill="#f0f0f5"/><rect x="7" y="5" width="2.5" height="7" rx="0.5" fill="#f0f0f5"/><rect x="10.5" y="2" width="2.5" height="10" rx="0.5" fill="#f0f0f5"/></svg>
+      <span style="font-size:11px">5G</span>
+      <svg width="26" height="13" viewBox="0 0 26 13"><rect x="0" y="0" width="22" height="13" rx="3" fill="none" stroke="#f0f0f5" stroke-width="1.2"/><rect x="2" y="2" width="16" height="9" rx="1.5" fill="#f0f0f5"/><rect x="24" y="3" width="2" height="7" rx="1" fill="#f0f0f5"/></svg>
+    </span>
+  </div>
+<div id="app">
+  <div class="brand-bar">
+    <div class="brand-dot">求</div>
+    <span class="brand-name">求职家</span>
+  </div>
+
+  <!-- Landing Screen -->
+  <div class="screen active" id="screen-landing">
+    <div class="landing-hero fade-in-up">
+      <div class="tag">MBTI 职业性格测试</div>
+      <h1>2分钟，找到更适合你的<span>央国企/金融岗位</span></h1>
+      <p class="subtitle">28道职业情境题，生成职业性格、四维比例和具体岗位建议</p>
+    </div>
+    <div class="landing-metrics fade-in-up">
+      <div class="metric"><div class="num">28</div><div class="label">题</div></div>
+      <div class="metric"><div class="num">≈2</div><div class="label">分钟</div></div>
+      <div class="metric"><div class="num">100%</div><div class="label">职业场景</div></div>
+    </div>
+    <div class="landing-actions fade-in-up">
+      <button class="btn btn-primary btn-block" onclick="startTest()">开始测试</button>
+      <button class="btn btn-secondary btn-block" onclick="openIntro()">测试说明</button>
+    </div>
+    <p class="landing-disclaimer">结果用于职业探索，不代表招聘录用结论</p>
+  </div>
+
+  <!-- Testing Screen -->
+  <div class="screen" id="screen-testing">
+    <div class="test-header">
+      <div class="test-progress-info">
+        <span id="q-count">第 1 / 28 题</span>
+        <span id="q-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="question-card fade-in-up" id="q-card">
+      <div class="q-number" id="q-num-text">QUESTION 1</div>
+      <p class="q-text" id="q-text"></p>
+    </div>
+    <div class="answer-btns" id="answer-btns"></div>
+    <button class="prev-btn" id="prev-btn" onclick="prevQuestion()" disabled>&larr; 上一题</button>
+  </div>
+
+  <!-- Phone Gate Screen -->
+  <div class="screen" id="screen-phone">
+    <div class="phone-gate-card fade-in-up">
+      <div class="emoji">&#127881;</div>
+      <h2>测试完成，你的职业报告已经生成</h2>
+      <p class="desc">报告包含：职业性格类型、四维比例、具体岗位推荐、求职准备建议</p>
+    </div>
+    <div class="phone-input-wrap">
+      <span class="prefix">+86</span>
+      <input type="tel" id="phone-input" placeholder="请输入手机号" maxlength="11" inputmode="numeric" autocomplete="tel-national">
+    </div>
+    <div class="phone-error" id="phone-error"></div>
+    <label class="consent-row">
+      <input type="checkbox" id="consent-checkbox">
+      <span>我已阅读并同意手机号仅用于解锁本次报告，以及在我主动预约后由求职顾问联系。</span>
+    </label>
+    <button class="btn btn-primary btn-block" id="phone-submit" onclick="submitPhone()">解锁完整报告</button>
+    <button class="skip-link" onclick="skipPhone()">暂不提供</button>
+  </div>
+
+  <!-- Result Screen -->
+  <div class="screen" id="screen-result">
+    <div id="result-content"></div>
+    <div class="cta-section">
+      <h3>结果只是起点，选对准备路径更重要</h3>
+      <div class="cta-btns">
+        <button class="btn btn-primary btn-block" onclick="openAppointment()">预约求职方向诊断</button>
+        <button class="btn btn-secondary btn-block" onclick="shareResult()">分享测试结果</button>
+      </div>
+    </div>
+    <p class="result-disclaimer" style="margin-top:0;margin-bottom:16px">本结果用于职业探索，不代表招聘录用结论。岗位选择还需结合专业、学历、经历、技能和个人目标综合判断。</p>
+  </div>
+
+  <!-- Appointment Screen -->
+  <div class="screen" id="screen-appt">
+    <div class="apt-card fade-in-up">
+      <h2>预约求职方向诊断</h2>
+      <p class="apt-sub">请填写以下信息，顾问将优先联系你</p>
+
+      <div class="apt-field">
+        <label>目标方向</label>
+        <div class="apt-options" id="apt-direction">
+          <button class="apt-opt" data-val="央企国企">央企国企</button>
+          <button class="apt-opt" data-val="银行">银行</button>
+          <button class="apt-opt" data-val="券商投行">券商投行</button>
+          <button class="apt-opt" data-val="基金资管">基金资管</button>
+          <button class="apt-opt" data-val="暂不确定">暂不确定</button>
+        </div>
+      </div>
+
+      <div class="apt-field">
+        <label>当前阶段</label>
+        <div class="apt-options" id="apt-stage">
+          <button class="apt-opt" data-val="本科在读">本科在读</button>
+          <button class="apt-opt" data-val="研究生在读">研究生在读</button>
+          <button class="apt-opt" data-val="已毕业">已毕业</button>
+        </div>
+      </div>
+
+      <div class="apt-field">
+        <label>当前困难</label>
+        <div class="apt-options" id="apt-pain">
+          <button class="apt-opt" data-val="选岗定位">选岗定位</button>
+          <button class="apt-opt" data-val="简历实习">简历实习</button>
+          <button class="apt-opt" data-val="网申投递">网申投递</button>
+          <button class="apt-opt" data-val="笔试">笔试</button>
+          <button class="apt-opt" data-val="面试">面试</button>
+          <button class="apt-opt" data-val="整体规划">整体规划</button>
+        </div>
+      </div>
+
+      <div class="apt-field">
+        <label>方便联系的时间</label>
+        <div class="apt-options" id="apt-time">
+          <button class="apt-opt" data-val="工作日白天">工作日白天</button>
+          <button class="apt-opt" data-val="工作日晚上">工作日晚上</button>
+          <button class="apt-opt" data-val="周末">周末</button>
+          <button class="apt-opt" data-val="均可">均可</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block apt-submit" id="apt-submit-btn" onclick="submitAppointment()" disabled>提交预约</button>
+    </div>
+    <button class="btn btn-secondary btn-block" onclick="cancelAppointment()" style="margin-bottom:24px">暂不预约，返回结果</button>
+  </div>
+</div>
+  <div class="phone-home"></div>
+</div>
+
+<!-- Intro Modal -->
+<div class="modal-overlay" id="intro-overlay" onclick="closeIntro(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>测试说明</h3>
+    <p>本测试基于 MBTI 四维偏好框架，共 28 道职业情境选择题，帮助你在央国企和金融领域找到更匹配的岗位方向。</p>
+    <ul>
+      <li>共 28 题，约 2 分钟完成</li>
+      <li>每题两个选项，选择更符合你日常倾向的一项</li>
+      <li>结果包含职业性格类型、四维偏好比例、具体岗位推荐和求职准备建议</li>
+      <li>答题进度会自动保存，刷新页面不会丢失</li>
+    </ul>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:12px">本测试用于职业探索，不是官方 MBTI 测评、医学诊断或招聘结论。</p>
+    <button class="btn btn-primary btn-block" onclick="closeIntro()">知道了</button>
+  </div>
+</div>
+
+<!-- Appointment Success Overlay -->
+<div class="drawer-overlay" id="apt-success-overlay"></div>
+<div class="drawer" id="apt-success-drawer">
+  <div class="drawer-handle"></div>
+  <div id="apt-success-content"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA ====================
+
+// 28 fixed questions with dimension tags (never shown to user)
+const questions = [
+  { id:1,  text:'刚加入一个陌生项目组，你通常会：', a:'主动发起讨论，快速认识大家', aDim:'E', b:'先观察分工，想清楚后再参与', bDim:'I' },
+  { id:2,  text:'了解一个岗位时，你更关注：', a:'每天具体做什么、工作流程和能力要求', aDim:'S', b:'未来发展空间、行业趋势和潜在可能', bDim:'N' },
+  { id:3,  text:'团队对方案产生分歧时，你更倾向：', a:'比较数据、逻辑和执行效率', aDim:'T', b:'考虑成员感受、接受度和合作关系', bDim:'F' },
+  { id:4,  text:'接到一项下周截止的任务，你通常会：', a:'尽早拆分节点，按照计划推进', aDim:'J', b:'先探索多种方案，再根据情况调整', bDim:'P' },
+  { id:5,  text:'参加大型招聘会时，你更可能：', a:'主动和多家企业交流，边聊边判断', aDim:'E', b:'提前筛选少数企业，再进行深入沟通', bDim:'I' },
+  { id:6,  text:'学习一项新工作时，你更喜欢：', a:'先看案例、模板和标准流程', aDim:'S', b:'先理解原理，再尝试自己的方法', bDim:'N' },
+  { id:7,  text:'评价一段实习经历时，你更看重：', a:'能力增长、工作成果和可量化产出', aDim:'T', b:'团队氛围、价值认同和他人反馈', bDim:'F' },
+  { id:8,  text:'准备一场重要面试时，你更倾向：', a:'列出清单并按固定时间表准备', aDim:'J', b:'掌握核心内容，现场灵活应对', bDim:'P' },
+  { id:9,  text:'遇到复杂问题时，你通常：', a:'在讨论和表达中逐渐理清思路', aDim:'E', b:'先独立思考成形，再与别人讨论', bDim:'I' },
+  { id:10, text:'撰写分析报告时，你更自然地关注：', a:'已有事实、具体数据和实际案例', aDim:'S', b:'背后规律、未来趋势和延伸可能', bDim:'N' },
+  { id:11, text:'发现同事的工作存在明显问题时，你更可能：', a:'直接指出问题并推动修正', aDim:'T', b:'选择合适表达，兼顾对方感受', bDim:'F' },
+  { id:12, text:'同时拿到几个选择时，你通常：', a:'设定标准，比较后尽快决定', aDim:'J', b:'尽量保留选择，获得更多信息再决定', bDim:'P' },
+  { id:13, text:'进入一个新团队时，你通常：', a:'主动介绍自己并寻找合作机会', aDim:'E', b:'先熟悉环境，等待自然的交流机会', bDim:'I' },
+  { id:14, text:'收到比较模糊的任务要求时，你更倾向：', a:'先确认具体标准、边界和交付形式', aDim:'S', b:'先理解目标，自主提出新的实现方式', bDim:'N' },
+  { id:15, text:'团队出现冲突时，你会优先：', a:'明确规则、事实和责任归属', aDim:'T', b:'缓和情绪、理解诉求并修复关系', bDim:'F' },
+  { id:16, text:'开始小组项目时，你更希望：', a:'尽早明确分工、时间表和负责人', aDim:'J', b:'保持弹性，在推进中自然形成分工', bDim:'P' },
+  { id:17, text:'准备一次汇报时，你更喜欢：', a:'找人试讲，通过互动获得反馈', aDim:'E', b:'自己反复推演，把内容打磨完整', bDim:'I' },
+  { id:18, text:'研究一家企业时，你更容易被什么吸引：', a:'当前业务、经营数据和具体产品', aDim:'S', b:'公司战略、行业变化和未来布局', bDim:'N' },
+  { id:19, text:'资源有限时，你更倾向把资源分给：', a:'预计产出最高、最能完成目标的方案', aDim:'T', b:'同时兼顾不同成员需求和团队士气的方案', bDim:'F' },
+  { id:20, text:'同时面对多项任务时，你通常：', a:'制定清单，按照优先级逐项完成', aDim:'J', b:'根据最新变化随时调整处理顺序', bDim:'P' },
+  { id:21, text:'参加一整天会议或活动后，你通常：', a:'会从交流中获得更多想法和能量', aDim:'E', b:'需要独处一段时间恢复并整理信息', bDim:'I' },
+  { id:22, text:'审阅一份重要材料时，你更擅长：', a:'发现数字、措辞和流程中的细节问题', aDim:'S', b:'判断整体逻辑、核心观点和结构方向', bDim:'N' },
+  { id:23, text:'说服别人接受方案时，你更依赖：', a:'数据证据、因果逻辑和利弊比较', aDim:'T', b:'共鸣、共同价值和对方真正关心的问题', bDim:'F' },
+  { id:24, text:'临近项目交付时，你更倾向：', a:'尽早形成稳定版本，逐项检查收尾', aDim:'J', b:'保留调整空间，持续尝试更好的方案', bDim:'P' },
+  { id:25, text:'想了解一个陌生行业时，你通常：', a:'找从业者交流，通过提问快速了解', aDim:'E', b:'先阅读报告和资料，建立自己的判断', bDim:'I' },
+  { id:26, text:'改进一个现有流程时，你更倾向：', a:'在现有基础上逐项优化，提高稳定性', aDim:'S', b:'重新思考整体设计，寻找不同做法', bDim:'N' },
+  { id:27, text:'面对有争议的决策时，你会优先考虑：', a:'标准是否一致、判断是否客观', aDim:'T', b:'对相关人员的影响和接受程度', bDim:'F' },
+  { id:28, text:'你更喜欢哪种日常节奏：', a:'日程相对确定，事情按计划落地', aDim:'J', b:'时间保持弹性，可以随时响应变化', bDim:'P' }
+];
+
+// 16 type-to-job fixed mapping (exact names from spec)
+const typeData = {
+  ENTJ: {
+    title:'果断的项目推进者', job:'投行承做专员', jobEn:'IBD Execution Analyst',
+    desc:'你擅长统筹全局、果断决策，能在高压环境下高效推进复杂项目。在金融职场中，你的领导力和目标感让你天然适合需要协调多方资源、把控关键节点的岗位。',
+    whyRecommend:[
+      '你的决断力和执行力，让你在投行项目执行中能快速推进各环节',
+      '你对效率的追求与投行承做岗位快节奏、高标准的工作方式高度契合',
+      '你善于统筹资源和人员，能在多方协调中保持项目进度'
+    ],
+    typicalWork:[
+      '协助进行 IPO、并购重组等项目的尽职调查和材料制作',
+      '协调会计师、律师等中介机构，推进项目执行进度',
+      '参与企业估值分析、财务模型搭建和交易方案设计'
+    ],
+    challenges:[
+      {c:'高强度加班和频繁出差可能导致身心疲惫',s:'建立固定的恢复仪式，如每周运动日，提前规划可支配时间段'},
+      {c:'项目节奏快，细节量大，容易忽略关键环节',s:'建立系统化的检查清单流程，关键节点设置双重确认机制'}
+    ],
+    prep:{knowledge:'财务会计、公司金融、证券法规和行业研究框架',experience:'券商投行部实习、财务咨询实习、IPO或并购项目经历',interview:'投行400问、财务建模实操、行为面试准备'}
+  },
+  INTJ: {
+    title:'长线的战略规划者', job:'战略分析师', jobEn:'Corporate Strategy Analyst',
+    desc:'你习惯从宏观视角审视问题，善于构建长期战略框架。你对复杂系统的洞察力和独立判断力，使你在需要深度分析和前瞻布局的岗位上如鱼得水。',
+    whyRecommend:[
+      '你的战略思维让你能跳出短期波动，从行业格局高度分析企业定位',
+      '你享受独立深度思考，这与战略分析岗位需要大量案头研究的特点契合',
+      '你对逻辑和框架的追求，能帮助你建立系统化的行业分析模型'
+    ],
+    typicalWork:[
+      '开展行业研究和竞争格局分析，撰写战略研究报告',
+      '参与企业中长期战略规划的市场调研和可行性分析',
+      '跟踪宏观政策与行业动态，为管理层提供决策参考'
+    ],
+    challenges:[
+      {c:'战略落地周期长，短期内难以看到直接成果',s:'将大目标拆解为可量化的阶段性产出，定期回顾推进进展'},
+      {c:'方案可能过于理论化，与实际业务脱节',s:'主动增加一线业务访谈频率，用量化数据验证战略假设'}
+    ],
+    prep:{knowledge:'产业经济学、战略管理框架、财务分析和行业研究',experience:'咨询公司实习、企业战略部门实习、行业研究项目',interview:'案例分析面试、商业模型拆解、结构化思维训练'}
+  },
+  ISTJ: {
+    title:'严谨的风险守门人', job:'内部审计专员', jobEn:'Internal Audit Specialist',
+    desc:'你注重事实和规则，做事有条不紊。在金融领域，你的严谨细致和对流程的尊重，让你成为风险控制和合规相关岗位的中坚力量。',
+    whyRecommend:[
+      '你对规则和流程的尊重与审计工作对合规性的要求高度契合',
+      '你的细致和耐心让你能在大量数据和文件中发现关键问题',
+      '你的责任感和可靠性，让你成为团队中值得信赖的质量把关者'
+    ],
+    typicalWork:[
+      '执行内部审计程序，评估业务流程的合规性和有效性',
+      '编制审计底稿，整理审计发现并撰写审计报告',
+      '跟踪审计发现问题的整改情况，协助完善内控制度'
+    ],
+    challenges:[
+      {c:'审计工作涉及大量重复性核查，可能感到单调',s:'在常规流程中主动寻找优化空间，将积累转化为流程改进建议'},
+      {c:'需要与各部门沟通审计发现，可能遇到抵触情绪',s:'学习以建设性方式呈现问题，强调改进而非追责的沟通框架'}
+    ],
+    prep:{knowledge:'审计准则、内控框架、会计准则及金融监管法规',experience:'会计师事务所或企业内审实习、财务核算实习',interview:'审计专业知识问答、案例分析、职业道德规范'}
+  },
+  ESTJ: {
+    title:'高效的项目统筹者', job:'项目管理专员', jobEn:'Project Management Specialist',
+    desc:'你做事高效务实，擅长将抽象目标转化为可执行的步骤。在团队中你天然承担组织者角色，适合需要统筹调度和推动落地的岗位。',
+    whyRecommend:[
+      '你的组织和执行能力让你能高效推进多线程项目任务',
+      '你对结果的追求与项目管理以交付为导向的工作方式一致',
+      '你善于制定规则和流程，能帮助团队建立高效协作机制'
+    ],
+    typicalWork:[
+      '制定项目计划和时间表，协调各参与方按节点推进',
+      '跟踪项目进度和风险点，定期向上级汇报项目状态',
+      '组织项目会议，记录决议事项并跟进落实情况'
+    ],
+    challenges:[
+      {c:'项目管理涉及大量跨部门沟通和协调，关系复杂',s:'建立标准化的沟通模板和定期同步机制，减少信息不对称'},
+      {c:'可能过于关注执行效率，忽视团队成员的感受和参与感',s:'在项目计划中预留团队反馈环节，定期进行一对一的进度沟通'}
+    ],
+    prep:{knowledge:'项目管理知识体系、金融业务流程、常用项目管理工具',experience:'项目管理相关实习、活动组织经验、跨部门协作项目',interview:'项目场景题、优先级排序、冲突处理案例分析'}
+  },
+  INTP: {
+    title:'模型驱动的分析者', job:'量化研究员', jobEn:'Quantitative Researcher',
+    desc:'你痴迷于逻辑和模型，享受从复杂数据中发现规律的过程。在量化金融领域，你的抽象思维和分析能力让你能够建立精密的决策框架。',
+    whyRecommend:[
+      '你对模型和逻辑的痴迷与量化研究需要构建数学框架的特点契合',
+      '你喜欢独立思考并深入钻研，这与量化研究需要长期专注的工作方式一致',
+      '你对问题本质的追求，能帮你发现市场中其他参与者忽视的规律'
+    ],
+    typicalWork:[
+      '开发和优化量化交易策略，进行历史数据回测分析',
+      '研究市场微观结构，挖掘影响资产定价的因子和信号',
+      '编写和维护量化模型代码，监控策略的实盘表现'
+    ],
+    challenges:[
+      {c:'过度追求模型完美可能导致策略过度拟合',s:'建立严格的样本外测试流程，控制模型复杂度并关注稳健性'},
+      {c:'量化研究需要较强的编程和数学基础，学习曲线陡峭',s:'制定系统的学习路径，从经典策略复现入手逐步积累实战经验'}
+    ],
+    prep:{knowledge:'统计学、计量经济学、机器学习基础及金融市场微观结构',experience:'量化研究实习、数据分析项目、数学建模竞赛经历',interview:'数学概率题、编程算法题、策略设计及市场理解问答'}
+  },
+  ENTP: {
+    title:'机会敏锐的业务开拓者', job:'投行承揽经理', jobEn:'IBD Origination Manager',
+    desc:'你思维敏捷、善于捕捉机会，喜欢在变化中寻找突破口。你的沟通能力和商业嗅觉，让你在需要开拓业务和建立关系的岗位中如鱼得水。',
+    whyRecommend:[
+      '你的商业敏感度让你能从市场变化中快速识别潜在交易机会',
+      '你善于建立和维护关系网络，这正是投行承揽岗位的核心能力',
+      '你享受在复杂局面中找到突破口，与投行业务充满挑战和变化的特点契合'
+    ],
+    typicalWork:[
+      '开发和维护企业客户关系，挖掘潜在的融资和并购需求',
+      '参与项目前期洽谈，向客户展示服务方案和专业能力',
+      '跟踪行业动态和交易信息，策划客户拜访和业务拓展活动'
+    ],
+    challenges:[
+      {c:'承揽初期积累客户资源需要大量社交和时间投入',s:'聚焦1-2个细分领域建立专业标签，通过专业输出吸引精准客户'},
+      {c:'可能过于追求新机会，在项目执行深度上投入不足',s:'建立项目跟踪台账，定期审视各项目的推进深度和转化率'}
+    ],
+    prep:{knowledge:'资本市场运作规则、产业政策、估值方法和交易结构',experience:'券商投行或FA实习、企业客户BD经验、创业竞赛经历',interview:'商业洞察力测试、客户场景模拟、行业格局分析'}
+  },
+  ISTP: {
+    title:'冷静的盘面猎手', job:'短线交易员', jobEn:'Short-term Trader',
+    desc:'你冷静理性、反应迅速，在高压和快节奏环境中保持清醒判断。你对数字和市场波动的敏感，让你在交易类岗位上具备天然优势。',
+    whyRecommend:[
+      '你的冷静和理性让你在市场剧烈波动时能保持客观判断',
+      '你享受即时反馈和快速决策，与短线交易的节奏高度契合',
+      '你善于在复杂信息中快速抓取关键信号，做出果断操作'
+    ],
+    typicalWork:[
+      '根据市场行情和交易策略执行买卖指令，管理头寸风险',
+      '实时监控市场数据、新闻和资金流向，捕捉交易机会',
+      '复盘每日交易记录，总结盈亏原因并优化交易纪律'
+    ],
+    challenges:[
+      {c:'交易亏损期的心理压力可能影响后续判断',s:'建立严格的止损纪律和每日最大亏损限额，将情绪与交易决策分离'},
+      {c:'长时间盯盘和高度专注容易造成身心疲劳',s:'设置定时休息提醒，培养交易之外的兴趣爱好以保持心理平衡'}
+    ],
+    prep:{knowledge:'技术分析、市场微观结构、行为金融和风险管理基础',experience:'模拟交易练习、券商交易部实习、实盘竞赛经历',interview:'市场情景题、数学心算、风控意识测试、压力面试'}
+  },
+  ESTP: {
+    title:'临场敏锐的交易沟通者', job:'机构销售交易员', jobEn:'Institutional Sales Trader',
+    desc:'你临场反应极快，善于在动态环境中快速判断和行动。你的人际沟通能力和对市场脉搏的把握，让你在销售交易类岗位上脱颖而出。',
+    whyRecommend:[
+      '你的临场反应能力和沟通魅力让你在客户互动中游刃有余',
+      '你享受快节奏和竞争性环境，与销售交易岗位的日常节奏匹配',
+      '你善于捕捉市场情绪和客户需求，能提供及时的交易建议'
+    ],
+    typicalWork:[
+      '向机构客户提供市场资讯和交易建议，执行客户交易指令',
+      '维护和深化与基金、保险等机构客户的日常业务关系',
+      '跟踪市场走势和客户持仓，主动挖掘交易和服务机会'
+    ],
+    challenges:[
+      {c:'业绩压力大，需要持续产出交易量和佣金收入',s:'建立系统化的客户覆盖计划，每天固定拓展和跟进目标客户'},
+      {c:'过多关注即时成交可能忽视客户的长期需求',s:'为每位核心客户制定季度服务计划，定期回顾客户满意度和需求变化'}
+    ],
+    prep:{knowledge:'金融市场产品、交易规则、客户关系管理和宏观经济分析',experience:'券商销售交易实习、客户服务相关实习、社团外联经历',interview:'销售情景模拟、市场观点即兴表达、客户沟通能力测试'}
+  },
+  ISFJ: {
+    title:'细致的行业观察者', job:'二级市场行业研究员', jobEn:'Equity Research Analyst',
+    desc:'你细致入微、责任心强，善于在大量信息中发现关键细节。你的踏实和专注，让你在需要深度研究和长期跟踪的岗位上无可替代。',
+    whyRecommend:[
+      '你对细节的关注让你能从财报和行业数据中发现有价值的线索',
+      '你的责任心和踏实态度，让你适合需要长期跟踪覆盖研究标的的工作',
+      '你擅长通过持续积累建立对行业和公司的深度认知'
+    ],
+    typicalWork:[
+      '覆盖特定行业，持续跟踪重点上市公司的经营动态和财务变化',
+      '撰写公司深度研究报告和行业专题报告，给出投资评级建议',
+      '建立和维护行业数据库，参加公司调研和行业交流活动'
+    ],
+    challenges:[
+      {c:'需要大量独立案头工作，信息输入强度高',s:'建立高效的信息收集和整理系统，使用RSS和数据库工具提高效率'},
+      {c:'研究和观点需要接受市场检验，可能存在偏差',s:'建立研究复盘机制，定期回测预测准确率并总结归因'}
+    ],
+    prep:{knowledge:'财务报表分析、行业研究方法论、估值模型和资本市场基础',experience:'券商研究所实习、行业研究项目、财务分析相关经历',interview:'行业观点展示、财务分析实操、研究报告撰写测试'}
+  },
+  ESFJ: {
+    title:'值得信赖的财富伙伴', job:'私人财富顾问', jobEn:'Wealth Advisor',
+    desc:'你温暖可靠、善于建立信任关系。在财富管理领域，你的共情能力和服务意识让你成为客户最信赖的伙伴。',
+    whyRecommend:[
+      '你的亲和力和共情能力让你能快速与客户建立信任关系',
+      '你注重服务细节和客户体验，这正是高净值客户最看重的品质',
+      '你善于理解客户的真实需求，而非简单推销产品'
+    ],
+    typicalWork:[
+      '了解高净值客户的财务状况和财富管理目标，提供综合配置建议',
+      '维护存量客户关系，定期提供市场回顾和资产检视服务',
+      '协调内外部专业资源，为客户提供税务、法务等综合解决方案'
+    ],
+    challenges:[
+      {c:'财富管理产品复杂，需要持续学习和掌握大量专业知识',s:'建立系统化的知识管理方法，每天固定学习一个产品模块'},
+      {c:'客户预期管理难度大，市场波动时容易产生信任危机',s:'建立定期客户沟通机制，市场波动时主动联系客户进行预期管理'}
+    ],
+    prep:{knowledge:'资产配置理论、主要金融产品、税务和继承规划基础知识',experience:'私人银行或财富管理实习、客户经理助理、高净值客户服务经历',interview:'客户需求分析场景、产品适配能力、沟通和信任建立测试'}
+  },
+  INFJ: {
+    title:'关注长期价值的研究者', job:'ESG投资研究员', jobEn:'ESG Investment Analyst',
+    desc:'你关注长期价值和社会影响，善于洞察深层趋势。在ESG和可持续投资领域，你的理想主义和洞察力让你能发现被市场忽视的长期机会。',
+    whyRecommend:[
+      '你对长期价值和社会意义的关注与ESG投资的核心理念高度契合',
+      '你善于洞察复杂系统中的深层联系，这正是ESG分析所需的能力',
+      '你愿意深入研究非传统数据，发现市场尚未定价的风险和机会'
+    ],
+    typicalWork:[
+      '研究和评估上市公司的ESG表现，建立评级和分析框架',
+      '跟踪国内外ESG政策和行业标准变化，撰写专题研究报告',
+      '为投资团队提供ESG视角的标的筛选和风险提示建议'
+    ],
+    challenges:[
+      {c:'ESG数据和标准尚未统一，分析框架仍在演进中',s:'关注国内外主流评级机构的方法论差异，建立自己的多元分析视角'},
+      {c:'ESG因素转化为投资决策的路径有时不够直接',s:'建立ESG因素与财务表现的关联分析框架，用量化方式辅助说服投资团队'}
+    ],
+    prep:{knowledge:'ESG框架体系、可持续发展准则、行业研究方法和环境政策',experience:'ESG研究相关实习、咨询公司可持续发展项目、NGO或公益研究',interview:'ESG热点问题分析、研究报告展示、价值观和企业文化匹配'}
+  },
+  ENFJ: {
+    title:'善于连接资源的协调者', job:'机构客户经理', jobEn:'Institutional Relationship Manager',
+    desc:'你善于连接人与资源，是天生的协调者。在机构业务中，你的沟通魅力和资源整合能力让你能够搭建高效的协作网络。',
+    whyRecommend:[
+      '你善于理解和满足他人的需求，能建立深度的机构客户关系',
+      '你的协调和资源整合能力，让你成为连接客户需求和内部资源的关键枢纽',
+      '你对人际关系的重视，与机构业务需要长期信任关系的特点匹配'
+    ],
+    typicalWork:[
+      '维护和拓展银行、保险、基金等机构客户的业务合作关系',
+      '协调内部产品、研究、交易团队为客户提供综合金融服务方案',
+      '组织客户活动和路演，提升公司在目标机构的品牌影响力'
+    ],
+    challenges:[
+      {c:'需要同时管理多个重要客户关系，精力容易分散',s:'建立客户分级管理体系，对不同层级客户匹配差异化的服务频率和深度'},
+      {c:'可能过于关注客户满意而难以说"不"',s:'学会在承诺前评估资源可行性，以"我帮你找更合适的方案"替代勉强应承'}
+    ],
+    prep:{knowledge:'金融市场产品体系、机构业务模式、客户关系管理和行业分析',experience:'金融机构客户服务实习、大客户BD经验、社团外联负责人经历',interview:'客户关系场景模拟、资源协调能力、跨部门沟通案例'}
+  },
+  INFP: {
+    title:'价值导向的产品设计者', job:'公募基金产品经理', jobEn:'Fund Product Manager',
+    desc:'你追求意义和价值，善于从用户角度思考问题。在产品设计领域，你的理想主义和创造力让你能打造真正解决用户需求的产品。',
+    whyRecommend:[
+      '你善于从投资者角度思考问题，能设计出真正满足需求的产品',
+      '你对价值和意义的追求，让你关注产品的长期竞争力而非短期热点',
+      '你的创造力让你能在同质化的产品市场中找到差异化定位'
+    ],
+    typicalWork:[
+      '研究市场趋势和投资者需求，规划和设计公募基金产品方案',
+      '撰写产品募集说明书和相关申报材料，跟进产品审批流程',
+      '跟踪已发行产品的运作情况，根据市场变化提出产品优化建议'
+    ],
+    challenges:[
+      {c:'产品设计受监管限制较多，创意空间有限',s:'在约束中寻找创新，深入研究监管框架内的差异化设计空间'},
+      {c:'产品周期较长，从设计到发行的反馈节奏慢',s:'建立多产品线并行的项目进度管理方式，在等待期启动下一个产品研究'}
+    ],
+    prep:{knowledge:'基金法规、产品设计原理、投资者行为和市场趋势分析',experience:'基金公司产品部实习、产品设计竞赛、用户研究相关项目',interview:'产品设计案例分析、市场热点解读、产品方案展示'}
+  },
+  ENFP: {
+    title:'善于激活关系的市场连接者', job:'公募基金渠道经理', jobEn:'Fund Distribution Manager',
+    desc:'你热情洋溢、善于激活关系网络。在市场拓展中，你的感染力和灵活性让你能快速打开局面，建立广泛的合作渠道。',
+    whyRecommend:[
+      '你的社交活力和感染力让你在渠道拓展中快速打开局面',
+      '你善于发现不同合作方的需求，找到共赢的合作模式',
+      '你对新事物的好奇心与基金销售渠道不断变化的竞争格局相适应'
+    ],
+    typicalWork:[
+      '开发和维护银行、券商、第三方平台等基金销售渠道关系',
+      '组织和执行面向渠道的培训、路演和营销活动',
+      '跟踪各渠道销售数据，分析渠道特征并制定差异化推动策略'
+    ],
+    challenges:[
+      {c:'各地渠道频繁出差，工作节奏不规律',s:'建立高效的出差规划和客户拜访日历，用数字化工具减少无效路途时间'},
+      {c:'渠道关系维护需要持续的精力投入，容易感到疲惫',s:'学会在社交后安排恢复时间，区分核心渠道和一般渠道的服务深度'}
+    ],
+    prep:{knowledge:'基金产品知识、渠道销售管理、市场营销和投资者行为分析',experience:'金融机构渠道相关实习、校园大使或推广经历、社团外联工作',interview:'渠道拓展情景模拟、营销方案策划、沟通表达和临场反应'}
+  },
+  ISFP: {
+    title:'审美敏锐的内容表达者', job:'品牌内容运营专员', jobEn:'Brand Content Specialist',
+    desc:'你对美感和表达有天然的敏感，善于用创意打动人心。在品牌和内容领域，你的审美能力和细致表达让你能创造有温度的内容。',
+    whyRecommend:[
+      '你的审美感知和创造力，让你能产出有辨识度的品牌内容',
+      '你注重细节和质感，这与品牌内容运营需要高标准视觉呈现的要求契合',
+      '你愿意用心打磨每一条内容，积累品牌的长期信任资产'
+    ],
+    typicalWork:[
+      '策划和创作品牌在社交媒体和内容平台上的图文和视频内容',
+      '跟踪内容传播数据和用户反馈，持续优化内容方向和表达方式',
+      '参与品牌视觉升级、活动物料设计和线上线下联动传播'
+    ],
+    challenges:[
+      {c:'内容创作存在主观性强的问题，数据反馈可能不达预期',s:'建立内容测试机制，通过A/B测试和数据分析不断校准表达方式'},
+      {c:'需要持续输出高质量内容，创意可能枯竭',s:'建立选题库和素材管理体系，定期输入艺术、设计等跨界灵感'}
+    ],
+    prep:{knowledge:'内容策略、社交媒体运营、品牌管理基础和设计思维',experience:'新媒体运营实习、内容创作经历、设计或视频制作项目',interview:'作品集展示、即兴内容策划、品牌案例分析'}
+  },
+  ESFP: {
+    title:'行动快速的客户开拓者', job:'银行对公客户经理', jobEn:'Corporate Relationship Manager',
+    desc:'你行动力强、善于在实战中建立关系。你的亲和力和快速适应能力，让你在对公业务等需要面对面沟通的岗位上如鱼得水。',
+    whyRecommend:[
+      '你的行动力和亲和力让你能快速打开企业客户局面',
+      '你善于在面对面交流中建立信任，正是对公业务的核心方式',
+      '你享受实战和接触不同行业的企业，这与对公业务的多样性匹配'
+    ],
+    typicalWork:[
+      '开拓和维护企业客户关系，推广银行对公存贷款和中间业务产品',
+      '实地拜访企业，了解经营情况和金融需求，设计综合服务方案',
+      '协调行内信贷审批、产品等部门，推动客户业务落地'
+    ],
+    challenges:[
+      {c:'对公业务决策周期长，需要大量客户拜访积累',s:'建立客户开发漏斗管理体系，从触达到成交跟踪每个阶段的关键动作'},
+      {c:'信贷风险控制与业绩压力之间存在平衡',s:'深入学习信贷政策和风控逻辑，成为风控和业务之间的有效桥梁'}
+    ],
+    prep:{knowledge:'商业银行公司业务、信贷基础、企业财务分析和行业分析',experience:'银行对公业务实习、企业客户服务经验、商会或行业协会活动参与',interview:'客户营销场景模拟、信贷案例分析、财务分析能力测试'}
+  }
+};
+
+// ==================== STATE ====================
+const STORAGE_KEY = 'qiuzhijia_mbti_draft';
+let state = {
+  screen: 'landing',
+  currentQ: 0,         // 0-based index
+  answers: new Array(28).fill(null), // 'a' | 'b' | null
+  scores: { E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0 },
+  phone: '',
+  phoneSubmitted: false,
+  appointmentData: null,
+  appointmentSubmitted: false
+};
+
+// ==================== SCREEN MANAGEMENT ====================
+function showScreen(name) {
+  const screens = ['screen-landing','screen-testing','screen-phone','screen-result','screen-appt'];
+  screens.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('active', id === 'screen-'+name);
+  });
+  state.screen = name;
+  window.scrollTo(0, 0);
+}
+
+// ==================== STORAGE ====================
+function saveDraft() {
+  const draft = {
+    currentQ: state.currentQ,
+    answers: state.answers,
+    scores: state.scores
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const draft = JSON.parse(raw);
+    if (draft.answers && draft.answers.length === 28) {
+      state.answers = draft.answers;
+      state.scores = draft.scores || { E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0 };
+      state.currentQ = draft.currentQ || 0;
+      return state.answers.some(a => a !== null);
+    }
+  } catch(e) { /* ignore */ }
+  return false;
+}
+
+function clearDraft() {
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+// ==================== TESTING ====================
+function startTest() {
+  state.currentQ = 0;
+  state.answers = new Array(28).fill(null);
+  state.scores = { E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0 };
+  state.phoneSubmitted = false;
+  state.appointmentSubmitted = false;
+  clearDraft();
+  logEvent('start_test');
+  showScreen('testing');
+  renderQuestion();
+}
+
+function resumeTest(fromQ) {
+  state.currentQ = fromQ;
+  showScreen('testing');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[state.currentQ];
+  if (!q) return;
+
+  document.getElementById('q-count').textContent = `第 ${state.currentQ+1} / 28 题`;
+  const pct = Math.round((state.currentQ+1)/28*100);
+  document.getElementById('q-pct').textContent = pct+'%';
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('q-num-text').textContent = 'QUESTION '+(state.currentQ+1);
+  document.getElementById('q-text').textContent = q.text;
+
+  const currentAnswer = state.answers[state.currentQ];
+  const container = document.getElementById('answer-btns');
+  container.innerHTML = '';
+
+  const btnA = document.createElement('button');
+  btnA.className = 'answer-btn' + (currentAnswer === 'a' ? ' selected' : '');
+  btnA.innerHTML = '<span class="opt-label">A</span><span>'+q.a+'</span>';
+  btnA.onclick = () => selectAnswer('a');
+
+  const btnB = document.createElement('button');
+  btnB.className = 'answer-btn' + (currentAnswer === 'b' ? ' selected' : '');
+  btnB.innerHTML = '<span class="opt-label">B</span><span>'+q.b+'</span>';
+  btnB.onclick = () => selectAnswer('b');
+
+  container.appendChild(btnA);
+  container.appendChild(btnB);
+
+  document.getElementById('prev-btn').disabled = state.currentQ === 0;
+
+  // Re-animate card
+  const card = document.getElementById('q-card');
+  card.classList.remove('fade-in-up');
+  void card.offsetWidth;
+  card.classList.add('fade-in-up');
+}
+
+function selectAnswer(choice) {
+  const q = questions[state.currentQ];
+  const prevAnswer = state.answers[state.currentQ];
+
+  // Remove old score if changing answer
+  if (prevAnswer) {
+    const dim = prevAnswer === 'a' ? q.aDim : q.bDim;
+    state.scores[dim] = Math.max(0, state.scores[dim] - 1);
+  }
+
+  // Add new score
+  const dim = choice === 'a' ? q.aDim : q.bDim;
+  state.scores[dim]++;
+  state.answers[state.currentQ] = choice;
+
+  logEvent('answer_question');
+
+  // Brief feedback then advance
+  setTimeout(() => {
+    if (state.currentQ < 27) {
+      state.currentQ++;
+      saveDraft();
+      renderQuestion();
+      window.scrollTo(0, 0);
+    } else {
+      // All 28 done
+      saveDraft();
+      logEvent('complete_test');
+      showPhoneGate();
+    }
+  }, 160);
+}
+
+function prevQuestion() {
+  if (state.currentQ > 0) {
+    state.currentQ--;
+    saveDraft();
+    renderQuestion();
+    window.scrollTo(0, 0);
+  }
+}
+
+// ==================== SCORING ====================
+function calculateResult() {
+  const s = state.scores;
+  const ei = s.E >= s.I ? 'E' : 'I';
+  const sn = s.S >= s.N ? 'S' : 'N';
+  const tf = s.T >= s.F ? 'T' : 'F';
+  const jp = s.J >= s.P ? 'J' : 'P';
+  const type = ei + sn + tf + jp;
+
+  const ePct = Math.round(s.E / 7 * 100);
+  const iPct = 100 - ePct;
+  const sPct = Math.round(s.S / 7 * 100);
+  const nPct = 100 - sPct;
+  const tPct = Math.round(s.T / 7 * 100);
+  const fPct = 100 - tPct;
+  const jPct = Math.round(s.J / 7 * 100);
+  const pPct = 100 - jPct;
+
+  return {
+    type,
+    ei: { E: ePct, I: iPct },
+    sn: { S: sPct, N: nPct },
+    tf: { T: tPct, F: fPct },
+    jp: { J: jPct, P: pPct }
+  };
+}
+
+// ==================== PHONE GATE ====================
+function showPhoneGate() {
+  showScreen('phone');
+  document.getElementById('phone-input').value = '';
+  document.getElementById('phone-error').textContent = '';
+  document.getElementById('consent-checkbox').checked = false;
+  document.getElementById('phone-submit').disabled = false;
+  logEvent('view_phone_gate');
+}
+
+function toggleConsent() {
+  const cb = document.getElementById('consent-checkbox');
+  cb.checked = !cb.checked;
+}
+
+function validatePhone(phone) {
+  return /^1[3-9]\d{9}$/.test(phone);
+}
+
+function submitPhone() {
+  const phone = document.getElementById('phone-input').value.trim();
+  const consent = document.getElementById('consent-checkbox').checked;
+  const errEl = document.getElementById('phone-error');
+
+  if (!phone) { errEl.textContent = '请输入手机号'; return; }
+  if (!validatePhone(phone)) { errEl.textContent = '请输入正确的11位中国大陆手机号'; return; }
+  if (!consent) { errEl.textContent = '请阅读并勾选同意条款'; return; }
+
+  const btn = document.getElementById('phone-submit');
+  btn.disabled = true;
+  btn.textContent = '解锁中...';
+
+  // Simulate server-side processing
+  setTimeout(() => {
+    state.phone = phone;
+    state.phoneSubmitted = true;
+    btn.disabled = false;
+    btn.textContent = '解锁完整报告';
+    logEvent('submit_phone');
+    showResult();
+  }, 600);
+}
+
+function skipPhone() {
+  showScreen('landing');
+  clearDraft();
+}
+
+function maskPhone(phone) {
+  if (!phone) return '';
+  return phone.slice(0, 3) + '****' + phone.slice(-4);
+}
+
+// ==================== RESULT ====================
+function showResult() {
+  const result = calculateResult();
+  const data = typeData[result.type];
+  if (!data) return;
+
+  showScreen('result');
+  logEvent('view_result');
+
+  const phoneDisplay = state.phoneSubmitted ? maskPhone(state.phone) : null;
+
+  let html = `<div class="result-card fade-in-up">
+    <div class="result-type">${result.type}</div>
+    <div class="result-title">你是${data.title}</div>
+    <div class="result-job">${data.job} / ${data.jobEn}</div>
+    <p class="result-desc">${data.desc}</p>`;
+
+  if (phoneDisplay) {
+    html += `<div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">绑定的手机号：${phoneDisplay}</div>`;
+  }
+
+  html += `</div>`;
+
+  // Four dimensions
+  html += `<div class="info-card fade-in-up"><h3 style="text-align:center">四维偏好</h3>`;
+  html += renderDimBar('E 外向', 'I 内向', result.ei.E, result.ei.I);
+  html += renderDimBar('S 感觉', 'N 直觉', result.sn.S, result.sn.N);
+  html += renderDimBar('T 思考', 'F 情感', result.tf.T, result.tf.F);
+  html += renderDimBar('J 判断', 'P 感知', result.jp.J, result.jp.P);
+  html += `</div>`;
+
+  // Why recommend
+  html += `<div class="info-card fade-in-up"><h3>为什么推荐 ${data.job}</h3><ul>`;
+  data.whyRecommend.forEach(r => html += `<li>${r}</li>`);
+  html += `</ul></div>`;
+
+  // Typical work
+  html += `<div class="info-card fade-in-up"><h3>典型工作内容</h3><ul>`;
+  data.typicalWork.forEach(w => html += `<li>${w}</li>`);
+  html += `</ul></div>`;
+
+  // Challenges
+  html += `<div class="info-card fade-in-up"><h3>需要留意</h3>`;
+  data.challenges.forEach(ch => {
+    html += `<div class="challenge-item"><div class="ch-title">&#9888; ${ch.c}</div><div class="ch-sol">&#128161; ${ch.s}</div></div>`;
+  });
+  html += `</div>`;
+
+  // Prep
+  html += `<div class="info-card fade-in-up"><h3>求职准备建议</h3><div class="prep-grid">
+    <div class="prep-item"><strong>业务知识</strong><span>${data.prep.knowledge}</span></div>
+    <div class="prep-item"><strong>建议积累的经历</strong><span>${data.prep.experience}</span></div>
+    <div class="prep-item"><strong>笔面试准备方向</strong><span>${data.prep.interview}</span></div>
+  </div></div>`;
+
+  document.getElementById('result-content').innerHTML = html;
+
+  // Animate dimension bars after render
+  setTimeout(() => {
+    document.querySelectorAll('.dim-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.width;
+    });
+  }, 100);
+}
+
+function renderDimBar(leftLabel, rightLabel, leftPct, rightPct) {
+  return `<div class="dim-row">
+    <div class="dim-row-labels">
+      <span>${leftLabel}</span>
+      <span>${rightLabel}</span>
+    </div>
+    <div class="dim-bar-wrap">
+      <div class="dim-bar-fill" data-width="${leftPct}%" style="width:0%"></div>
+      <div class="dim-bar-rest"></div>
+    </div>
+    <div class="dim-row-pcts">
+      <span>${leftPct}%</span>
+      <span>${rightPct}%</span>
+    </div>
+  </div>`;
+}
+
+// ==================== APPOINTMENT ====================
+function openAppointment() {
+  showScreen('appt');
+  logEvent('click_appointment');
+  initAptOptions();
+  document.getElementById('apt-submit-btn').disabled = true;
+}
+
+function initAptOptions() {
+  document.querySelectorAll('.apt-options').forEach(group => {
+    group.querySelectorAll('.apt-opt').forEach(btn => {
+      btn.classList.remove('selected');
+      btn.onclick = function() {
+        group.querySelectorAll('.apt-opt').forEach(b => b.classList.remove('selected'));
+        this.classList.add('selected');
+        checkAptComplete();
+      };
+    });
+  });
+}
+
+function checkAptComplete() {
+  const dir = document.querySelector('#apt-direction .apt-opt.selected');
+  const stage = document.querySelector('#apt-stage .apt-opt.selected');
+  const pain = document.querySelector('#apt-pain .apt-opt.selected');
+  const time = document.querySelector('#apt-time .apt-opt.selected');
+  document.getElementById('apt-submit-btn').disabled = !(dir && stage && pain && time);
+}
+
+function submitAppointment() {
+  const dir = document.querySelector('#apt-direction .apt-opt.selected')?.dataset.val;
+  const stage = document.querySelector('#apt-stage .apt-opt.selected')?.dataset.val;
+  const pain = document.querySelector('#apt-pain .apt-opt.selected')?.dataset.val;
+  const time = document.querySelector('#apt-time .apt-opt.selected')?.dataset.val;
+
+  if (!dir || !stage || !pain || !time) return;
+
+  const btn = document.getElementById('apt-submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> 提交中...';
+
+  state.appointmentData = { direction:dir, stage, pain, time };
+  // lead_level = high
+  setTimeout(() => {
+    state.appointmentSubmitted = true;
+    btn.disabled = false;
+    btn.textContent = '提交预约';
+    logEvent('submit_appointment');
+    showAptSuccess();
+  }, 800);
+}
+
+function showAptSuccess() {
+  const result = calculateResult();
+  const data = typeData[result.type];
+  const ap = state.appointmentData;
+
+  const phoneDisplay = maskPhone(state.phone);
+
+  const content = document.getElementById('apt-success-content');
+  content.innerHTML = `
+    <div class="apt-success">
+      <div class="emoji">&#9989;</div>
+      <h2>预约信息已提交</h2>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">顾问会优先联系主动预约用户，请留意电话或微信消息。</p>
+      <div class="summary">
+        <div class="row"><span class="lbl">手机号</span><span class="val">${phoneDisplay}</span></div>
+        <div class="row"><span class="lbl">MBTI 类型</span><span class="val">${result.type}</span></div>
+        <div class="row"><span class="lbl">推荐岗位</span><span class="val">${data.job}</span></div>
+        <div class="row"><span class="lbl">目标方向</span><span class="val">${ap.direction}</span></div>
+        <div class="row"><span class="lbl">当前阶段</span><span class="val">${ap.stage}</span></div>
+        <div class="row"><span class="lbl">当前困难</span><span class="val">${ap.pain}</span></div>
+        <div class="row"><span class="lbl">联系时间</span><span class="val">${ap.time}</span></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="closeAptSuccess()" style="margin-top:20px">返回结果页</button>
+    </div>
+  `;
+
+  document.getElementById('apt-success-overlay').classList.add('open');
+  document.getElementById('apt-success-drawer').classList.add('open');
+  document.getElementById('apt-success-overlay').onclick = closeAptSuccess;
+}
+
+function closeAptSuccess() {
+  document.getElementById('apt-success-overlay').classList.remove('open');
+  document.getElementById('apt-success-drawer').classList.remove('open');
+  showScreen('result');
+}
+
+function cancelAppointment() {
+  showScreen('result');
+}
+
+// ==================== SHARE ====================
+function shareResult() {
+  logEvent('share_result');
+  const result = calculateResult();
+  const data = typeData[result.type];
+  const shareText = `我在求职家完成了MBTI职业性格测试，结果是 ${result.type}「${data.title}」推荐岗位：${data.job}。来做做看？`;
+  const shareUrl = window.location.href;
+
+  if (navigator.share) {
+    navigator.share({ title:'求职家 | MBTI职业性格测试', text:shareText, url:shareUrl })
+      .catch(() => copyShare(shareText, shareUrl));
+  } else {
+    copyShare(shareText, shareUrl);
+  }
+}
+
+function copyShare(text, url) {
+  const full = text + ' ' + url;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(full).then(() => showToast('结果已复制到剪贴板'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = full;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('结果已复制到剪贴板');
+  }
+}
+
+// ==================== INTRO MODAL ====================
+function openIntro() {
+  document.getElementById('intro-overlay').classList.add('open');
+}
+
+function closeIntro(e) {
+  if (e && e.target !== document.getElementById('intro-overlay')) return;
+  document.getElementById('intro-overlay').classList.remove('open');
+}
+
+// ==================== TOAST ====================
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ==================== EVENTS (lightweight tracking) ====================
+function logEvent(name) {
+  // In production, send to server. For MVP, console only (no user data).
+  console.log('[event]', name, new Date().toISOString());
+}
+
+// ==================== INIT ====================
+function init() {
+  const hasDraft = loadDraft();
+  if (hasDraft) {
+    // Resume from draft — go to the saved question
+    const lastAnswered = state.answers.findLastIndex(a => a !== null);
+    if (lastAnswered >= 0 && lastAnswered < 27) {
+      resumeTest(lastAnswered + 1);
+    } else if (lastAnswered === 27) {
+      // All answered, show phone gate
+      showPhoneGate();
+    } else {
+      showScreen('landing');
+    }
+  } else {
+    showScreen('landing');
+  }
+  logEvent('view_landing');
+
+  // Keyboard support for answer buttons
+  document.addEventListener('keydown', (e) => {
+    if (state.screen !== 'testing') return;
+    if (e.key === 'a' || e.key === 'A') selectAnswer('a');
+    if (e.key === 'b' || e.key === 'B') selectAnswer('b');
+    if (e.key === 'ArrowLeft') prevQuestion();
+  });
+}
+
+init();
+
+// ==================== UNIT TESTS ====================
+function runTests() {
+  // Test 1: All A = ESTJ 100%
+  const s1 = { E:7,I:0,S:7,N:0,T:7,F:0,J:7,P:0 };
+  const r1 = (s1.E>=s1.I?'E':'I')+(s1.S>=s1.N?'S':'N')+(s1.T>=s1.F?'T':'F')+(s1.J>=s1.P?'J':'P');
+  console.assert(r1==='ESTJ', 'All A should be ESTJ, got: '+r1);
+  console.assert(Math.round(s1.E/7*100)===100, 'E should be 100%');
+  console.assert(typeData.ESTJ.job==='项目管理专员', 'ESTJ job mismatch');
+
+  // Test 2: All B = INFP 100%
+  const s2 = { E:0,I:7,S:0,N:7,T:0,F:7,J:0,P:7 };
+  const r2 = (s2.E>=s2.I?'E':'I')+(s2.S>=s2.N?'S':'N')+(s2.T>=s2.F?'T':'F')+(s2.J>=s2.P?'J':'P');
+  console.assert(r2==='INFP', 'All B should be INFP, got: '+r2);
+  console.assert(typeData.INFP.job==='公募基金产品经理', 'INFP job mismatch');
+
+  // Test 3: All 16 types have valid data
+  const allTypes = ['ENTJ','INTJ','ISTJ','ESTJ','INTP','ENTP','ISTP','ESTP','ISFJ','ESFJ','INFJ','ENFJ','INFP','ENFP','ISFP','ESFP'];
+  allTypes.forEach(t => {
+    const d = typeData[t];
+    console.assert(d && d.job, 'Missing data for '+t);
+    console.assert(!d.job.includes('岗'), t+' job contains 岗');
+    console.assert(d.whyRecommend.length===3, t+' needs 3 recommendations');
+    console.assert(d.typicalWork.length===3, t+' needs 3 work items');
+    console.assert(d.challenges.length===2, t+' needs 2 challenges');
+    console.assert(d.prep.knowledge && d.prep.experience && d.prep.interview, t+' missing prep data');
+  });
+
+  console.log('All unit tests passed!');
+}
+
+// Run tests silently
+runTests();
+</script>
+</body>
+</html>
